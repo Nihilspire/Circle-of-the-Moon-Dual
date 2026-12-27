@@ -1,0 +1,36 @@
+# Signing: never in git, never in a source zip
+tools/*.keystore*
+*.jks
+*.keystore
+*.pass
+
+# Build output
+out/
+*.apk
+*.idsig
+
+# Game data and anything derived from it
+*.gba
+*.nds
+*.bin
+*.sav
+*.srm
+*.dsv
+*.dss
+*.duc
+*.dst
+*.sps
+*.xps
+*.gsv
+*.st
+*.state
+*.ppm
+Renders/
+
+# Private notes
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Local
+__pycache__/
