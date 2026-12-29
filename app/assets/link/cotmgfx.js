@@ -156,6 +156,7 @@
       ents.forEach(function (v) {
         if (v.t === 0x1E4 && v.f >= 0x35 && v.f <= 0xA7) w.ups.push({ kind: ['Heart', 'HP', 'MP'][v.p] || 'Heart', k: v.p, f: v.f, x: v.x, y: v.y, a: a, r: id });
         if (v.t === 0x1E8 && v.f >= 0xA8 && v.f <= 0xB0) w.relics[v.f] = { f: v.f, x: v.x, y: v.y, a: a, r: id };
+        if (v.t === 0x1F0 && v.p === 1) w.maiden = { f: 0x2A, x: v.x, y: v.y, a: a, r: id };      // the switch behind Adramelech: stood on, every iron maiden falls to pieces
         if (v.t === 0x1E6 || v.t === 0x1E7) w.ups.push({ kind: v.t === 0x1E6 ? 'Card' : 'Armor', k: 3, f: v.f, x: v.x, y: v.y, a: a, r: id });
       });
       rm.enemies.forEach(function (n) { if (w.enemies[n].boss && !w.bosses.some(function (z) { return z.id === n; })) {

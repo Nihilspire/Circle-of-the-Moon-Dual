@@ -305,10 +305,11 @@
   }
 
   // ------------------------------------------------------------------ QUEST: relics and bosses in the game's own order, and the max-ups by area
-  var ORDER = [0xA8, 0xB3, 0xA9, 0xB4, 0xAA, 0xB5, 0xAB, 0xB6, 0xAC, 0xB7, 0xAE, 0xB8, 0xB9, 0xAF, 0xBA, 0xB0, 0xBB, 0xBC];
+  // A relic lies behind its boss, whose doors stay shut till it's beaten; 0x2A: the iron maidens' switch behind Adramelech, without which the Gallery is closed (tests/playthrough.py)
+  var ORDER = [0xA8, 0xB3, 0xA9, 0xB4, 0xAA, 0xB5, 0xAB, 0xB6, 0x2A, 0xB7, 0xAC, 0xB8, 0xAE, 0xB9, 0xAF, 0xBA, 0xB0, 0xBB, 0xBC];
   function step(f) {
     if (f >= 0xB3) { var b = world.bosses.filter(function (v) { return v.f === f; })[0]; return { f: f, name: b.f === 0xBC ? 'Dracula, last form' : b.f === 0xB7 ? 'Twin Dragons' : world.enemies[b.id].name, a: b.a, x: f === 0xBC ? null : b.x, y: b.y, boss: true }; }
-    var r = world.relics[f]; return { f: f, name: G.str(G.RELICS[f - 0xA8]), a: r ? r.a : null, x: r ? r.x : null, y: r ? r.y : null };
+    var r = f === 0x2A ? world.maiden : world.relics[f]; return { f: f, name: f === 0x2A ? 'Iron maiden switch' : G.str(G.RELICS[f - 0xA8]), a: r ? r.a : null, x: r ? r.x : null, y: r ? r.y : null };
   }
   function nextStep() { for (var i = 0; i < ORDER.length; i++) if (!flag(ORDER[i])) return step(ORDER[i]); return null; }
   function drawQuest(p) {

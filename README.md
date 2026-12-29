@@ -1,4 +1,4 @@
-# Circle of the Moon Dual 0.17
+# Circle of the Moon Dual 0.18
 
 *Castlevania: Circle of the Moon* (Game Boy Advance, USA) on two screens: the game drawn wide on the main screen, and the
 whole castle map on the other (the Link screen). A panel slides in over the map with every enemy's drops at your real
@@ -80,7 +80,7 @@ The goal of these projects is to take the most common complaints of a game and s
   background. Your save isn't touched.
 
 ## Install
-1. Get `Circle.of.the.Moon.Dual.0.17.apk`. No version is published here yet: once one is, it will be under **Releases** on this page.
+1. Get `Circle.of.the.Moon.Dual.0.18.apk`. No version is published here yet: once one is, it will be under **Releases** on this page.
 2. Open it on the device. The first time, Android asks you to allow installs from the app you opened it with (your browser
    or file manager).
 3. Start **Circle of the Moon Dual** and choose **Pick ROM**, then pick your game file. The app keeps its own copy, so the
@@ -209,7 +209,7 @@ Found a problem? Message on discord or put a note on the github. If the app clos
 whole report is `last-crash.txt` in `Android/data/com.jack.cotmdual/files`: please send that with it.
 
 ## Source and licence
-This repository is the source of Circle of the Moon Dual 0.17. `DEVELOPMENT.md` says how it works and how to build it. The app is built on mGBA, which is under the Mozilla Public License 2.0 (`LICENSE`). `CREDITS.md` lists every third-party part and its licence.
+This repository is the source of Circle of the Moon Dual 0.18. `DEVELOPMENT.md` says how it works and how to build it. The app is built on mGBA, which is under the Mozilla Public License 2.0 (`LICENSE`). `CREDITS.md` lists every third-party part and its licence.
 
 ## Credits
 - **Emulation:** mGBA by Vicki Pfau (endrift) and contributors, libretro port (MPL-2.0,

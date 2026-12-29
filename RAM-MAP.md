@@ -47,6 +47,10 @@ How each line was established:
 | `B3-BC` | bosses: Cerberus, Necromancer, Iron Golem, Adramelech, Twin Dragons, Death, Camilla, Hugh, Dracula, Dracula's last form |
 
 The end card waits for `BC` to be set while the page watches, then for the first scene after it. Played through on the PC (0.8, from a state with Dracula's health lowered): `BC` at the last hit, area 13 room 1 for the talk with `02025846` still 0, then area 0 room 3 (the castle falling) with it at 1. So the card's condition is first met at the castle's picture. The card itself wasn't watched there.
+- `2A`: the iron maidens' switch (0.18). Entity type `1F0` with value 1, room 7/23 at 112,111, behind Adramelech. Standing on it sets the flag and all four maidens (type `1F3`: rooms 7/23, 9/14, 9/15, 10/16) fall to pieces. (run: each flag 0-34 and B1-FF set alone, only this one opens them; `playthrough.py`)
+- `BD`: set in all eight real saves where Adramelech is beaten and in no other. Alone it opens nothing. Meaning not worked out.
+- Entity type `1F4` with a boss's flag: the doors beside that boss, shut while he's unbeaten once Nathan comes in by the door. (run: `playthrough.py`) Put straight into the room, he can walk past.
+- The map relic (`AD`) stands in no room's entity list and is in no real save.
 
 ## Castle map
 | Address | What | How |
@@ -58,7 +62,7 @@ The end card waits for `BC` to be set while the page watches, then for the first
 | ROM `0866EB08[area]` | each room's place on the map | code, run |
 
 ## Rooms and what's in them (code, run in 257 rooms)
-- Room records: `[0866F840 + 4 x area] + room x 0x60`; `+5C` is the exit list. Rooms per area: 6, 26, 8, 25, 4, 26, 9, 28, 26, 24, 20, 6, 21, 3, 25.
+- Room records: `[0866F840 + 4 x area] + room x 0x60`; `+5C` is the exit list: 8 bytes each (area, room, side, 0, s16 dx, dy), ending where the next room's begins (read off the ROM; the doors `playthrough.py` walks through agree). Rooms per area: 6, 26, 8, 25, 4, 26, 9, 28, 26, 24, 20, 6, 21, 3, 25.
 - Entity lists: `[080D9A40 + 4 x area] + room x 0x1C`: list pointer, then 8 halfwords with the room's enemy ids. Entries are 12 bytes. Types: `1E4` max-up, `1E6` card, `1E7` Shining Armor, `1E8` relic.
 
 - Area 0 room 2 (the last fight, enemy 104) has no block maps. It is 512x512; the camera goes 0-272 across. BG2 is a ceiling (top) and a floor (bottom) turned and scaled line by line (mode 1), and a common 256-wide picture between them (mode 0): the game changes mode partway down every frame (`080BF6DC`, `080BF732`), so the top line can be in either. BG1 is Dracula's body, BG3 the sky (scroll 102 + camera / 4). All three maps stayed the same in video memory through the fight. Its layer 2 record: flags `C100` or `D100`, control value `A88F`; START's pages write `0C00` there, the map screen other flags. (run)

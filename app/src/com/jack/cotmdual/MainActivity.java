@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 26) v.setDefaultFocusHighlightEnabled(false);
     }
 
-    static final String VERSION = "0.17";
+    static final String VERSION = "0.18";
     static final int PICK_ROM = 1, PICK_SAVE = 2, PUT_SAVE = 3;
 
     SharedPreferences prefs;

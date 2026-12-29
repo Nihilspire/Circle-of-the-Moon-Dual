@@ -42,7 +42,7 @@ Everything else is in the **LINK panel**. The leather tab on the right edge (or 
 
 - **Map:** drawn from the ROM's own cells: visited, save and warp rooms, doors, secrets, max-ups, cards, relics and bosses left. Tap for x2, drag to pan. NEXT is hidden until tapped.
 - **DROPS:** a large card for the last enemy beaten (picture, read from the ROM in a standing pose since 0.4: `FG.enemy` in `cotmgfx.js`; a boss's is what the game drew, HP, EXP, kills, both drops with the chance at your current LCK), TRACK on either drop. Since 0.17 (Dec 25, the DS Duals' layout) the page lists only the area you're in: its name at the top, one large card (the enemy picked, else the one tracked, else the last one beaten, if it lives here), and a row for every other enemy with its picture and each drop's chance. No boss leaves anything, so none is listed. One FILTER button: only enemies with a drop you have never held. ALL and HERE are gone. A drop tracked from another area keeps a line with STOP. A tracked drop is pinned over the game with the kills since you began.
-- **QUEST:** relics and bosses in order, and max-ups by area.
+- **QUEST:** relics and bosses in order, and max-ups by area. Since 0.18 a relic behind a boss comes after him (the Heavy Ring after the Twin Dragons, Cleansing after Death), and the switch that opens the iron maidens, behind Adramelech, has its own row: without it the Underground Gallery stays closed.
 - **CARDS:** the 20 DSS cards, which are set, and what the pair does in the game's own words.
 - **STATUS:** stats, equipment, items.
 - **End card:** when the last Dracula falls and the ending begins. Tap the field to sign over the whole screen; SAVE keeps it under SIGNED CARDS. On a single screen it then shrinks to a small box.
@@ -81,6 +81,8 @@ The ROM, states and pictures live in `~/cotm-work`, outside this repo. `tests/al
 | `wide_rooms.py`, `wide_play.py` | WIDE's middle 240 columns against mGBA's own picture, in 257 rooms, menus, a new game, doors; off = unchanged |
 | `wide_enter.py` | rooms one screen wide (109), walked into with WIDE already on: as wide as after loading a state there in a new run, and the last fight's room 512 |
 | `wide_last.py` | the last fight's room: 284 wide from the fall in to both ends, menus and map 240, the effects' pictures agree |
+| `wide_sweep.py` | WIDE over the whole of 256 rooms: Nathan carried along every row of each, the side strips' block maps against video memory and the middle against mGBA's picture every 6 frames (about 23,700 looks) |
+| `playthrough.py` | the ten bosses, eight relics and the maidens' switch in order: bosses fought by script and drawn wide, their far doors shut while unbeaten, the game's own flag set each time, and what Next says before every step |
 | `looks_rooms.py` | the effects' pictures in 257 rooms: the picture is WIDE's own to the bit, and wall and sky agree with it; also 240 wide |
 | `effects_pass/` | every screen of every room with all effects and the LCD grid, measured against the game's picture: too bright, too dark, washed out, detail lost. Not in `all.sh` (7 minutes) |
 | `looks_draw.py test, testfx`, `looks/` | `LookRenderer`'s own code on the desktop, drawn in WebGL: off is the game's picture to the bit, HUD and pause screen untouched, each event shows where it happened |
