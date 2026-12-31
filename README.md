@@ -1,4 +1,4 @@
-# Circle of the Moon Dual 0.22
+# Circle of the Moon Dual 0.24
 
 *Castlevania: Circle of the Moon* (Game Boy Advance, USA) on two screens: the game drawn wide on the main screen, and the
 whole castle map on the other (the Link screen). A panel slides in over the map with every enemy's drops at your real
@@ -80,7 +80,7 @@ The goal of these projects is to take the most common complaints of a game and s
   background. Your save isn't touched.
 
 ## Install
-1. Get `Circle.of.the.Moon.Dual.0.22.apk`. No version is published here yet: once one is, it will be under **Releases** on this page.
+1. Get `Circle.of.the.Moon.Dual.0.24.apk`. No version is published here yet: once one is, it will be under **Releases** on this page.
 2. Open it on the device. The first time, Android asks you to allow installs from the app you opened it with (your browser
    or file manager).
 3. Start **Circle of the Moon Dual** and choose **Pick ROM**, then pick your game file. The app keeps its own copy, so the
@@ -199,9 +199,8 @@ A line under the buttons says what the one under the cursor does.
   Screen look as it is in this version.
 - **Speed with the graphics effects or Screen look on** hasn't been measured on a handheld. If play feels slow, turn them
   off in Settings > Picture > Graphics.
-- **Light and mood goes by color:** a few gold, orange or bright green enemies, such as the Harpy and the Myconid, give off
-  light though they shouldn't.
-- **Wide picture:** the game decides by its own screen when enemies appear or start to move, so one may pop in at the sides.
+- **Wide picture:** at the far end of a room, a few large enemies can still show their first few pixels at the side as they
+  appear. With Wide on, Gremlins, Gargoyles and Medusa Heads fly in from a little further away than in the original game.
 - **Bosses** show a picture on their card only once the app has caught one in the fight, else "No picture".
 - **Leaving with HOME right after saving:** if you press it within about a quarter of a second of saving and Android then
   closes the app, the game's own save can be the older one. Choose Continue, which has the new one, and save again.
@@ -212,7 +211,7 @@ Found a problem? Message on discord or put a note on the github. If the app clos
 whole report is `last-crash.txt` in `Android/data/com.jack.cotmdual/files`: please send that with it.
 
 ## Source and licence
-This repository is the source of Circle of the Moon Dual 0.22. `DEVELOPMENT.md` says how it works and how to build it. The app is built on mGBA, which is under the Mozilla Public License 2.0 (`LICENSE`). `CREDITS.md` lists every third-party part and its licence.
+This repository is the source of Circle of the Moon Dual 0.24. `DEVELOPMENT.md` says how it works and how to build it. The app is built on mGBA, which is under the Mozilla Public License 2.0 (`LICENSE`). `CREDITS.md` lists every third-party part and its licence.
 
 ## Credits
 - **Emulation:** mGBA by Vicki Pfau (endrift) and contributors, libretro port (MPL-2.0,

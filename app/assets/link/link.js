@@ -40,9 +40,14 @@
   function held(id) { if (id >= 55) return ram.cards[id - 55] ? 1 : 0; var n = ram.items[id - 1]; if (id <= 40) for (var i = 2; i < 5; i++) if (ram.wear[i] === id) n++; return n; }
   function have(id) { return held(id) > 0; }
   function roomNow() { return world.rooms.filter(function (r) { return r.a === ram.area && r.q === ram.room; })[0] || null; }
+  var lastCell = null, offSince = 0;
   function cellNow() {
     var r = roomNow(); if (!r || (r.a === 0 && r.q > 1)) return null;
-    return [r.x + Math.max(0, ram.x >> 8), r.y + Math.max(0, ram.y >> 8)];
+    var c = [r.x + Math.max(0, ram.x >> 8), r.y + Math.max(0, ram.y >> 8)], k = c[1] * 64 + c[0];
+    // at a door the game names the new room about 8 frames before it moves Nathan: until the place is one of the room's, the marker waits where it was (half a second at most)
+    if (r.cells.length ? world.room[k] === r.id : world.cells[k] >> 4) { lastCell = c; offSince = 0; return c; }
+    if (!offSince) offSince = Date.now();
+    return lastCell && Date.now() - offSince < 500 ? lastCell : c;
   }
 
   // ------------------------------------------------------------------ ROM

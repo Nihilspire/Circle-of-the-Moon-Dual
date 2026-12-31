@@ -118,6 +118,47 @@ static void foes(const char *file, int N) {
   FILE *o = fopen(file, "ab"); for (int k = 0; k < np; k++) { uint32_t h[6] = { ps[k].id, ps[k].type, ps[k].list, ps[k].base, ps[k].held, ps[k].n }; fwrite(h, 4, 6, o); fwrite(ps[k].b, 1, ps[k].n, o); free(ps[k].b); }
   fclose(o); printf("foes %d\n", np);
 }
+/* pops N x y vx : N frames, Nathan held at x + vx * frame, y (vx 0: left alone). Prints every enemy that comes or goes inside the wide picture rather than over its edge:
+ * "pop F in|out type id slot spot x0 x1 y0 y1 view l r" (GBA screen x; l r the wide picture's edges there). side 1: wholly outside the GBA's own 240 columns, so
+ * only WIDE shows it. "miss": the game means to draw it inside the picture, but no piece of it is in the sprite list for 3 frames (mid: inside the 240 columns too, so the game's own doing). */
+static int pops_box(uint32_t sp, int *b, int *first) {
+  static const uint8_t WH[3][4][2] = { {{8,8},{16,16},{32,32},{64,64}}, {{16,8},{32,8},{32,16},{64,32}}, {{8,16},{8,32},{16,32},{32,64}} };
+  uint32_t list = p32(sp + 0x24) + p16(sp + 0x28) * 8u; int x = (int16_t)p16(sp + 0x20), y = (int16_t)p16(sp + 0x22), at1 = (int)p16(sp + 2);   /* the whole of it can stand mirrored */
+  if (list < 0x08000000 || list >= 0x08800000) return 0;
+  b[0] = b[2] = 9999; b[1] = b[3] = -9999; *first = 0;
+  for (int q = 0; q < 64; q++) { uint32_t l = list + q * 8; int dx = (int16_t)p16(l), dy = (int16_t)p16(l + 2); unsigned fl = p16(l + 6), sh = fl >> 14, sz = fl >> 6 & 3; if (sh == 3) break;
+    int w = WH[sh][sz][0], h = WH[sh][sz][1]; if (at1 & 0x1000) dx = -dx - w; if (at1 & 0x2000) dy = -dy - h; if (x + dx < b[0]) b[0] = x + dx; if (x + dx + w > b[1]) b[1] = x + dx + w; if (y + dy < b[2]) b[2] = y + dy; if (y + dy + h > b[3]) b[3] = y + dy + h; if (fl & 1) break; }
+  return b[1] > b[0];
+}
+static void pops(int N, int nx, int ny, int vx) {
+  static struct { int type, on, gone, box[4]; uint32_t spot; } was[160], now; memset(was, 0, sizeof was); int wl = 0, wr = 0;
+  for (int f = 0; f < N; f++) {
+    gba_poke(0x0202562E, gba_peek(0x02025632)); gba_poke(0x0202562F, gba_peek(0x02025633));
+    if (vx) { int x = nx + vx * f, rw = (int)p16(0x020230F0 + (gba_peek(0x02027898) + 1) * 0x40 + 0x10) * 32; if (rw >= 240 && x > rw - 24) x = rw - 24; if (x < 24) x = 24; uint32_t v[2] = { (uint32_t)x << 16, (uint32_t)ny << 16 }; for (int k = 0; k < 8; k++) gba_poke(0x02000034 + k, v[k >> 2] >> (k & 3) * 8 & 255); }
+    step(1); int d[8], w, h, fr; wide_debug(d); gba_frame(&w, &h, &fr); int e = w > 240 ? (w - 240) / 2 : 0, l = d[2] - e, r = l + (w > 240 ? w : 240);
+    if (w <= 240) l = 0; if (w <= 240) r = 240;
+    if (d[3] < w) { l = -d[3] / 2 + 120; r = 120 + d[3] / 2; }
+    uint32_t end = p32(0x02025B78);
+    for (int i = 0; i < 160; i++) {
+      uint32_t s = 0x02004460u + i * 0xBCu; memset(&now, 0, sizeof now);
+      if (s < end) { int type = (int)p16(s); uint32_t sp = p32(s + 0x38);
+        if (type >= 0x80 && type < 0x1D8 && sp >= 0x03000000 && sp <= 0x03007F00) { int one; now.type = type; now.spot = p32(s + 0xAC);
+          now.on = (gba_peek(sp + 0x2A) & 0xC0) == 0xC0 && pops_box(sp, now.box, &one); } }
+      int same = now.type == was[i].type && now.spot == was[i].spot; int *b = now.on ? now.box : was[i].box; int L = now.on ? l : wl, R = now.on ? r : wr;
+      int in = b[1] - 4 > L && b[0] + 4 < R && b[3] > 0 && b[2] < 160 && f > 1;
+      if (in && (now.on != was[i].on || !same) && (now.on || was[i].on)) {
+        uint32_t en = p32(s + 0x3C); int id = en >= 0x02000000 && en < 0x02040000 ? (int)p16(en + 0x1C) : -1;
+        printf("pop %d %s type %X id %d slot %d new %d box %d %d %d %d view %d %d side %d\n", f, now.on ? "in" : "out", now.on ? now.type : was[i].type, id, i, !same, b[0], b[1], b[2], b[3], L, R, b[1] <= 0 || b[0] >= 240); }
+      if (now.on && b[1] - 4 > L && b[0] + 4 < R && b[3] > 8 && b[2] < 152) {      /* is any of it in the sprite list? */
+        int hit = 0; for (int k = 0; k < 128 && !hit; k++) { unsigned a0 = p16(0x03002930 + k * 8), a1 = p16(0x03002932 + k * 8); if ((a0 & 0x300) == 0x200) continue; int ox = a1 & 511, oy = a0 & 255; if (ox >= 340) ox -= 512; if (oy >= 160) oy -= 256; hit = ox >= b[0] - 6 && ox < b[1] + 6 && oy >= b[2] - 6 && oy < b[3] + 6; }
+        now.gone = hit || !same ? 0 : was[i].gone + 1;      /* three frames running: not a blink */
+        if (now.gone == 3) printf("miss %d type %X slot %d %s box %d %d %d %d view %d %d\n", f, now.type, i, b[0] >= 0 && b[1] <= 240 ? "mid" : b[1] <= 0 || b[0] >= 240 ? "side" : "edge", b[0], b[1], b[2], b[3], L, R); }
+      was[i].type = now.type; was[i].on = now.on; was[i].spot = now.spot; was[i].gone = now.gone; memcpy(was[i].box, now.box, sizeof now.box);
+    }
+    wl = l; wr = r;
+  }
+  printf("pops done\n");
+}
 static void *music_stopper(void *ms) { usleep(*(int *)ms * 1000); title_music_stop = 1; return 0; }
 int main(int argc, char **argv) {
   gba_init(".", argc > 3 ? argv[3] : ".");
@@ -156,6 +197,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(cmd, "rpoke")) { extern void gba_rom_poke(uint32_t, unsigned); gba_rom_poke(strtoul(a, 0, 16), strtoul(b, 0, 16)); }
     else if (!strcmp(cmd, "wide")) gba_set_wide(atoi(a));
     else if (!strcmp(cmd, "foes")) foes(a, atoi(b));
+    else if (!strcmp(cmd, "pops")) { int n = 0, x = 0, y = 0, v = 0; sscanf(line, "%*s %d %d %d %d", &n, &x, &y, &v); pops(n, x, y, v); }
     else if (!strcmp(cmd, "look")) gba_set_look(atoi(a));
     else if (!strcmp(cmd, "lookshot")) {   /* the last frame as LookRenderer gets it */
       static uint8_t lb[LOOK_MAX]; int n = gba_look(lb, sizeof lb); FILE *o = fopen(a, "wb"); fwrite(lb, 1, n, o); fclose(o); }

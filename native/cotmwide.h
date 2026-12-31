@@ -16,7 +16,8 @@ void wide_debug(int *o);                    /* tests */
 enum { LK_FAR, LK_WALL, LK_FRONT, LK_NEAR, LK_GLOW, LK_VEIL, LK_FLAT };   /* sky; the wall behind; stone that stands in front; sprites; see-through sprites; water over a sprite; HUD, names, borders */
 /* cl: the class << 5, and below it in the picture 1 water, 2 the border beside a narrow room; in the far picture the class is LK_WALL where nothing is
  * drawn, and 0-15: how far under a floor's top or the water's surface the pixel lies (0: neither, or further). */
-enum { LF_WATER = 1, LF_BORDER = 2 };
+enum { LF_WATER = 1, LF_BORDER = 2, LF_DULL = 8 };   /* DULL (0.23): a sprite that gives no light, whatever its colours */
+int wide_sides(const uint8_t *ewram, int *l, int *r);
 typedef struct { int w, pad, plane, x, y, area, room, mean; const uint16_t *px; const uint8_t *cl; } LookInfo;   /* 3 planes of w x 160: the picture, the wall alone, the far picture alone */
 void look_set(int on);
 int look_frame(LookInfo *o);                /* 1: the frame just finished is a room */

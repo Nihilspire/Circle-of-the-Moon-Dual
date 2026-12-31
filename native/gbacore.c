@@ -102,6 +102,24 @@ static void wide_cull(int on) {
   uint8_t *p = (uint8_t *)((struct GBA *)core->board)->memory.iwram + 0x69C;
   if (!memcmp(p, on ? CULL_OLD : CULL_NEW, sizeof CULL_OLD)) memcpy(p, on ? CULL_NEW : CULL_OLD, sizeof CULL_OLD);
 }
+/* Three makers of flying enemies (Medusa Heads; Gargoyles and Gremlins) start them a fixed way outside the GBA's own 240 columns: 15.5 or 23.5 px to the left, 256.5 or 264.5
+ * from its left edge on the right. In the wide picture that is in plain sight, so while WIDE is on they start 14 px outside what it shows (0.23). They are numbers beside the
+ * game's code (RAM-MAP.md); the game's own go back when WIDE is off or the room doesn't scroll, and nothing is touched unless they are the game's or ours. Never further out
+ * than 58 left and 298 right: the game takes enemies away at 65 and 305. */
+static const struct { uint32_t at, own; } START[] = { {0x0495E4, 0xFFE88000}, {0x049644, 0x01088000}, {0x02929C, 0xFFF08000}, {0x0292D4, 0xFFF08000}, {0x02933C, 0x01008000} };
+static void wide_starts(void) {
+  static uint32_t ours[5]; struct GBA *g = core->board; uint8_t *rom = (uint8_t *)g->memory.rom; int l, r, on;
+  if (g->memory.romSize < 0x50000) return;
+  on = wide_sides((const uint8_t *)g->memory.wram, &l, &r);
+  for (int i = 0; i < 5; i++) {
+    int32_t own = (int32_t)START[i].own, to = own; uint32_t is; memcpy(&is, rom + START[i].at, 4);
+    if (is != START[i].own && (!ours[i] || is != ours[i])) continue;
+    if (on && own < 0 && (l - 14) * 65536 + 0x8000 < own) to = (l - 14) * 65536 + 0x8000;
+    if (on && own > 0 && (r + 14) * 65536 + 0x8000 > own) to = (r + 14) * 65536 + 0x8000;
+    if ((uint32_t)to != is) { memcpy(rom + START[i].at, &to, 4); }
+    ours[i] = (uint32_t)to;
+  }
+}
 void gba_set_wide(int w) { wide_set(w); was_wide = 0; gbx_line_hook = w ? cotm_line : NULL; }
 void gba_set_look(int on) { look_set(on); }
 static uint32_t rgba[65536]; static const uint16_t *rgba_of; static int rgba_ok;
@@ -221,7 +239,7 @@ void gba_run(void) {
   if (!loaded) return;
   unsigned w0 = gbx_vblank_waits;
   if (cotm_oc == 1) gbx_overclock = gba_peek(0x02025858) == 1;   /* in play (RAM-MAP.md) */
-  wide_cull(wide_get() > 240);
+  wide_cull(wide_get() > 240); wide_starts();
   retro_run();
   if (gbx_vblank_waits == w0) lag_frames++;
   if (!save_mapped_set) { save_mapped = retro_get_memory_size(RETRO_MEMORY_SAVE_RAM); save_mapped_set = 1; }

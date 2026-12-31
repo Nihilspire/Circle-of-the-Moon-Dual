@@ -56,13 +56,13 @@ final class LookRenderer implements android.opengl.GLSurfaceView.Renderer {
     static final String HEAD = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n"
             + "varying vec2 vUv;\nuniform vec2 uT;\n";
     static final String VS = "attribute vec2 aPos;\nvarying vec2 vUv;\nvoid main(){ vUv = aPos * .5 + .5; gl_Position = vec4(aPos, 0., 1.); }\n";
-    /** What shines, as its square root (8 bits go further). Class: 0 far, 1 wall, 2 front, 3 sprite, 4 see-through sprite, 5 mist, 6 flat. */
+    /** What shines, as its square root (8 bits go further). Class: 0 far, 1 wall, 2 front, 3 sprite, 4 see-through sprite, 5 mist, 6 flat. dull (0.23): a creature's own body, which only has the colours of fire (LF_DULL). */
     static final String EMIT = HEAD + "uniform sampler2D uA;\n"
             + "void main(){ vec4 a = texture2D(uA, vUv); float k = floor(a.a * 7.97 + .01); vec3 c = a.rgb; vec3 e = vec3(0.);\n"
             + " float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), l = dot(c, vec3(.3, .55, .15));\n"
             + " float warm = smoothstep(.62, .85, c.r) * smoothstep(.30, .50, c.r - c.b) * smoothstep(.18, .42, c.g);\n"
             + " float cool = smoothstep(.65, .9, mx) * smoothstep(.5, .7, c.g) * smoothstep(.2, .4, mx - mn) * (1. - step(.72, c.r));\n"
-            + " if (k > 2.5 && k < 4.5) { e = c * max(warm, cool); if (k > 3.5) e = max(e, c * smoothstep(.35, .85, mx) * (.12 + .33 * smoothstep(.55, .8, c.r))); }\n"
+            + " if (k > 2.5 && k < 4.5) { e = c * max(warm, cool); if (k > 3.5) e = max(e, c * smoothstep(.35, .85, mx) * (.12 + .33 * smoothstep(.55, .8, c.r))); float dull = step(7.5, mod(floor(a.a * 255. + .5), 16.)); e *= 1. - dull; }\n"
             + " else if (k > .5 && k < 2.5) e = c * max(warm * smoothstep(.75, .95, c.r), cool * .2) * .22;\n"
             + " else if (k < .5) e = c * smoothstep(.25, .8, l) * .022;\n"
             + " gl_FragColor = vec4(sqrt(e), 1.); }\n";
@@ -141,7 +141,7 @@ final class LookRenderer implements android.opengl.GLSurfaceView.Renderer {
     static final String TRAIL = HEAD + "uniform sampler2D uA, uP;\nuniform vec2 uShift;\nuniform float uKeep;\n"
             + "void main(){ vec2 s = vUv + uShift / uT, o = .4 / uT; vec3 t = vec3(0.); if (s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1.) t = max((texture2D(uP, s + o).rgb + texture2D(uP, s - o).rgb) * .5 * uKeep - .012, 0.);\n"
             + " vec4 a = texture2D(uA, vUv); float k = floor(a.a * 7.97 + .01); vec3 c = a.rgb, n = vec3(0.); if (k > 2.5 && k < 4.5) { float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));\n"
-            + "  float warm = smoothstep(.7, .9, c.r) * smoothstep(.34, .55, c.r - c.b) * smoothstep(.18, .42, c.g), cool = smoothstep(.7, .9, mx) * smoothstep(.55, .75, c.g) * smoothstep(.25, .45, mx - mn); n = c * max(warm, cool); if (k > 3.5) n = max(n, c * smoothstep(.45, .9, mx) * .7); }\n"
+            + "  float warm = smoothstep(.7, .9, c.r) * smoothstep(.34, .55, c.r - c.b) * smoothstep(.18, .42, c.g), cool = smoothstep(.7, .9, mx) * smoothstep(.55, .75, c.g) * smoothstep(.25, .45, mx - mn); n = c * max(warm, cool); if (k > 3.5) n = max(n, c * smoothstep(.45, .9, mx) * .7); float dull = step(7.5, mod(floor(a.a * 255. + .5), 16.)); n *= 1. - dull; }\n"
             + " gl_FragColor = vec4(max(t, sqrt(n * .8)), 1.); }\n";
     /** Everything drawn into a scene: a picture's columns and rows (from the visible corner), and how deep it lies, through one matrix. */
     static final String VS_SPARK = "attribute vec4 aPos;\nattribute vec4 aCol;\nuniform mat4 uW;\nuniform vec3 uAt;\nvarying vec4 vP, vC;\nvarying vec2 vA;\n"

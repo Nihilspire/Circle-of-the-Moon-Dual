@@ -99,6 +99,40 @@ static int blank_edge(const WideSrc *g) {
   return ans;
 }
 
+/* The wide picture's left and right edge as screen x, from the game's memory alone (gbacore.c moves the start of the enemies that fly in from the side past them, 0.23).
+ * 0: not in a room that is wider than the picture. */
+int wide_sides(const uint8_t *ew, int *l, int *r) {
+  int n = EW(0x02027898)[0]; if (wide_w <= 240 || EW(0x02025858)[0] != 1 || n > 2) return 0;
+  int rw = EW(0x020278A0 + n * 4)[1] * 256, bw = (int16_t)r16(EW(0x020230F0 + (n + 1) * 0x40 + 0x10)) * 32, cam = (int16_t)(rnd16(r32(EW(0x02027760))));
+  if (rw < 256 || rw > bw) rw = bw;
+  if (rw < wide_w || cam < 0 || cam > rw - 240) return 0;
+  int left = clampi(cam - (wide_w - 240) / 2, 0, rw - wide_w); *l = left - cam; *r = *l + wide_w; return 1;
+}
+
+/* Sprites that give no light (0.23). Gold armour, orange wings, straw and leaves have the colours of fire, and lit the room. The game keeps up to four kinds of enemy at hand (their
+ * ids at 020279F0): colour row 8 + k, their drawings from tile 512 + 64 k on (RAM-MAP.md). So a creature's own pieces are known, and which of them are its fire: the ranges here
+ * still shine. Later enemies that use the same drawings (the Battle Arena's) go by the first one's line. An enemy without a line is as before. */
+static const struct { uint8_t id, a0, a1, b0, b1; } DULL[] = {
+  {1}, {3}, {4}, {5}, {7,43,63}, {8,29,31,45,63}, {10}, {13,30,63}, {14}, {15}, {20}, {21,71,84,127,191}, {22,135,191}, {23,57,99,151,191}, {24,71,110,153,191}, {25,113,191},
+  {26}, {27}, {28}, {29,105,191}, {30,104,191}, {31,105,191}, {32,135,191}, {33,105,191}, {34,135,191}, {35}, {37}, {39}, {42}, {43}, {45}, {46}, {48,79,124}, {49,79,110}, {51}, {55}, {56},
+  {57}, {58}, {59}, {61}, {62}, {63,30,63}, {64}, {65}, {67}, {69,95,115}, {70,95,115}, {71,95,115}, {74,50,93}, {75,50,126}, {77,48,56}, {81,35,52}, {83}, {85,112,191}, {86,60,63}, {88,93,121},
+  {91}, {92}, {93}, {96}, {105} };
+static struct { int size, a0, a1, b0, b1; } dull[4];                /* size: tiles in its sheet, 0: none of the above */
+static void dull_look(const WideSrc *g) {
+  const uint8_t *ew = g->ewram, *t = g->rom + 0xCDAA8;
+  for (int k = 0; k < 4; k++) {
+    int id = (int16_t)r16(EW(0x020279F0 + k * 2)); dull[k].size = 0; if (id < 0 || id > 130) continue;
+    uint32_t at = r32(t + id * 16 + 4); if (at < 0x08000000 || at >= 0x08800000) continue;
+    for (unsigned i = 0; i < sizeof DULL / sizeof *DULL; i++) if (r32(t + DULL[i].id * 16 + 4) == at) {
+      dull[k].size = (int)(r32(g->rom + (at - 0x08000000)) >> 13); dull[k].a0 = DULL[i].a0; dull[k].a1 = DULL[i].a1; dull[k].b0 = DULL[i].b0; dull[k].b1 = DULL[i].b1; break; }
+  }
+}
+static int is_dull(int row, int tile) {
+  if (row < 8 || row > 11 || !dull[row - 8].size) return 0;
+  int k = row - 8, t = tile - 512 - k * 64; if (t < 0 || t >= dull[k].size) return 0;
+  return !(dull[k].a1 && t >= dull[k].a0 && t <= dull[k].a1) && !(dull[k].b1 && t >= dull[k].b0 && t <= dull[k].b1);
+}
+
 /* Once a frame, at line 0: is this a room, where is the camera, how far may the view move. */
 static void setup(const WideSrc *g) {
   const uint8_t *ew = g->ewram, *io = g->io;
@@ -309,7 +343,7 @@ static void draw_obj(const WideSrc *g, int y, int e) {
     int oy = a0 & 255; if (oy + bh > 256) oy -= 256;
     int ly = y - oy; if (ly < 0 || ly >= bh) continue;
     int ox = a1 & 511; if (ox >= 340) ox -= 512;                            /* up to 284 is the wide picture's right side */
-    int pr = a2 >> 10 & 3, tile = a2 & 1023, c8 = a0 & 0x2000;
+    int pr = a2 >> 10 & 3, tile = a2 & 1023, c8 = a0 & 0x2000, dl = mg && !c8 && is_dull(a2 >> 12, tile);
     int mh = a0 & 0x1000 ? (mos >> 8 & 15) + 1 : 1, mv = a0 & 0x1000 ? (mos >> 12 & 15) + 1 : 1;
     if (mv > 1) { ly = (y - y % mv) - oy; if (ly < 0) ly = 0; }
     int pa = 256, pb = 0, pc = 0, pd = 256;
@@ -330,7 +364,7 @@ static void draw_obj(const WideSrc *g, int y, int e) {
       if (!v) continue;
       if (mode == 2) { objw[c] = 1; continue; }
       if (obl[c] && (int)(obl[c] >> 20 & 3) <= pr) continue;
-      obl[c] = c565(g->pal[256 + (c8 ? v : (a2 >> 12) * 16 + v)]) | SOLID | (unsigned)pr << 20 | (mode == 1) << 24;
+      obl[c] = c565(g->pal[256 + (c8 ? v : (a2 >> 12) * 16 + v)]) | SOLID | (unsigned)pr << 20 | (mode == 1) << 24 | (unsigned)dl << 25;
     }
   }
 }
@@ -339,9 +373,9 @@ static int in_range(unsigned r, int v, int max) { int a = r >> 8, b = r & 255; i
 
 /* One pixel of the line, from the layers and sprites drawn: mGBA's own order and sums. way 0: the picture. LOOKS: 1 the wall alone (no sprites but those
  * behind the room, nothing that stands in front, no HUD); 2 the far picture alone. cl: what is on top. */
-static struct { int order[4], prio[4], no, ea, eb, ey, fx, hud_far, play_pr, bare, wet; unsigned bc, backdrop; } cx;   /* bare: comp met nothing but the backdrop; wet: water on top, thinly */
+static struct { int order[4], prio[4], no, ea, eb, ey, fx, hud_far, play_pr, bare, wet, dull; unsigned bc, backdrop; } cx;   /* bare: comp met nothing but the backdrop; wet: water on top, thinly */
 static unsigned comp(int c, unsigned ctl, int way, int *hud, int *cl) {
-  unsigned top = cx.backdrop, tl = 5, bot = cx.backdrop, bl = 5, bc = cx.bc; int got = 0, semi = 0, k = 0;
+  unsigned top = cx.backdrop, tl = 5, bot = cx.backdrop, bl = 5, bc = cx.bc; int got = 0, semi = 0, k = 0; cx.dull = 0;
   uint32_t ob = ctl & 16 ? obl[c] : 0; int op = ob >> 20 & 3, far_ob = mg && op > cx.play_pr;            /* behind the room's own layer. (That is at 3 in 36 rooms, and Nathan with it) */
   if (way && !far_ob) ob = 0;
   while (got < 2) {
@@ -353,7 +387,7 @@ static unsigned comp(int c, unsigned ctl, int way, int *hud, int *cl) {
       if (px) break;
     }
     int bp = k < cx.no ? cx.prio[k] : 4;
-    if (ob && op <= bp) { col = ob & 0xFFFF; id = 4; if (!got) semi = ob >> 24 & 1; ob = 0; }
+    if (ob && op <= bp) { col = ob & 0xFFFF; id = 4; if (!got) { semi = ob >> 24 & 1; cx.dull = ob >> 25 & 1; } ob = 0; }
     else if (k < cx.no) { col = px & 0xFFFF; id = cx.order[k]; k++; }
     else break;
     if (!got) { top = col; tl = id; } else { bot = col; bl = id; }
@@ -400,7 +434,7 @@ static void under_solids(void) {
 
 void wide_line(const WideSrc *g, int y) {
   if (!wide_w) return;
-  if (y == 0) { out_ok = 0; setup(g); }
+  if (y == 0) { out_ok = 0; setup(g); if (mg) dull_look(g); }
   if (!frame_ok) return;
   const uint8_t *io = g->io; unsigned dc = r16(io);
   uint16_t *row = out + y * wide_w;
@@ -449,7 +483,7 @@ void wide_line(const WideSrc *g, int y) {
       else if ((dc & 0x8000) && objw[i]) ctl = wo >> 8 & 63;
       else ctl = wo & 63;
     }
-    int hud, cl = 0, edge = 0, fl = 0; unsigned v = comp(i, ctl, 0, &hud, &cl); int wet = cx.wet;
+    int hud, cl = 0, edge = 0, fl = 0; unsigned v = comp(i, ctl, 0, &hud, &cl); int wet = cx.wet; if (cx.dull && (cl == LK_NEAR || cl == LK_GLOW)) fl = LF_DULL;
     if (room_w < wide_w && !hud) {                         /* past a one-screen room: the stone, fading to black with the room */
       int d = (wide_w - room_w) / 2, q = c < d ? d - c : c >= wide_w - d ? c - (wide_w - d) + 1 : 0;
       if (q) {

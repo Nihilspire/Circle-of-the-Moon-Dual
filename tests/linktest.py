@@ -1,5 +1,5 @@
 """linktest.py - the Link page's tabs, end card and tour, in headless Chromium with real touches.
-    python3 tests/linktest.py drops|tabs|frames|following|end|panel|tour|drawer|night [size's name]      (needs drive.c dumps in ~/cotm-work/t: L1.bin/json, L2.bin, all.pic, t.kit)
+    python3 tests/linktest.py door|drops|tabs|frames|following|end|panel|tour|drawer|night [size's name]      (needs drive.c dumps in ~/cotm-work/t: L1.bin/json, L2.bin, all.pic, t.kit)
 Pictures hold game art: they go to ~/cotm-work/lshots and stay on this computer."""
 import json, os, sys
 import cm, linkpage
@@ -226,6 +226,14 @@ def drops():
             o = pg.evaluate('__cm.opts()'); ok(name + ' ALL kept from before: the area, the rest as it was', o['filter'] == 'here' and o['zoom'] == 2 and o['frame'] == 'moon', o)
             ok(name + ' errors', not pg.errors, pg.errors[:3])
 
-{'following': following, 'frames': frames, 'drops': drops, 'tabs': tabs, 'drawer': drawer, 'night': night, 'end': end, 'panel': lambda: end(True), 'tour': tour}[sys.argv[1]]()
+def door():
+    """at a door the room's number changes some frames before Nathan's place does: the marker waits, and isn't drawn off the map"""
+    put = "(a)=>{var p=function(o,v){__ew[o]=v&255;__ew[o+1]=v>>8&255;};__ew[0x253FC]=a[0];__ew[0x253FD]=a[1];p(0x36,a[2]);p(0x3A,a[3]);__cm.tick();return __cm.cell();}"
+    with linkpage.page(FULL, SEEN, PICS, (640, 480), kit=KIT) as pg:
+        A = pg.evaluate(put, [9, 18, 60, 383]); B = pg.evaluate(put, [9, 8, 60, 383]); ok('the marker waits', A and A == B, (A, B))
+        C = pg.evaluate(put, [9, 8, 1526, 127]); own = pg.evaluate("(c)=>{var w=__cm.world(),r=w.rooms[w.room[c[1]*64+c[0]]];return [r.a,r.q];}", C); ok('then stands in the new room', own == [9, 8], (C, own))
+        pg.evaluate(put, [9, 8, 60, 383]); pg.wait_for_timeout(800); D = pg.evaluate(put, [9, 8, 60, 383]); ok('and never waits for good', D != C, (C, D)); ok('errors', not pg.errors, pg.errors[:3])
+
+{'door': door, 'following': following, 'frames': frames, 'drops': drops, 'tabs': tabs, 'drawer': drawer, 'night': night, 'end': end, 'panel': lambda: end(True), 'tour': tour}[sys.argv[1]]()
 print(sys.argv[1], 'PASS' if not bad else 'FAILED %d' % len(bad), n, 'checks')
 sys.exit(bool(bad))
