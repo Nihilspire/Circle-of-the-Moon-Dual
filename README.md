@@ -5,6 +5,8 @@ whole castle map on the other (the Link screen). A panel slides in over the map 
 chance, the relics and bosses in order, what each pair of DSS cards does, and your stats. Mainly for dual-screen handhelds,
 but it works on single-screen ones too, with the Link screen sliding in over the game.
 
+![Circle of the Moon Dual, for Castlevania: Circle of the Moon on the Game Boy Advance. A mod by nihilspire](social-preview.png)
+
 ## AI assisted?
 - Feel free to skip if you feel strongly about the topic. Initial RAM mapping and code was done with assistance of Claude's `Opus 5.5` and `Opus 5.6` models. Code is open source so feel free to human it up if you want to.
 
@@ -18,24 +20,24 @@ The goal of these projects is to take the most common complaints of a game and s
   columns are drawn from the room itself. Rooms one screen wide get stone borders, and the title, menus and story scenes
   keep the GBA's shape.
 
-> **Picture 1 goes here:** the same room at the GBA's own shape and with Wide picture on.
+  ![The original picture opens out to the wide one](gifs/01-see-more-of-the-castle.gif)
 
 - **The whole castle on the second screen:** the map fills in as you explore and follows Nathan. Red rooms save, orange
   rooms warp, and small squares are max-ups you left behind. Tap to zoom, drag to look around. **Next** names the next
   relic or boss, and stays hidden until you tap it. If its room is off the edge of the map, an arrow points the way.
 
-> **Picture 2 goes here:** the game on one screen and the castle map on the other, the map following Nathan.
+  ![Nathan goes through a door, and the map follows](gifs/02-mini-map-that-follows.gif)
 
 - **The Link panel:** tap the tab at the map's right edge to slide in **Drops**, **Quest**, **Cards** and **Status**, and
   again to put it away.
 
-> **Picture 3 goes here:** the Link panel sliding in over the map and its four tabs.
+  ![The Link panel slides in over the map, then its four tabs](gifs/03-drops-quests-cards-and-stats.gif)
 
 - **Track a drop:** the panel lists the enemies of the area you're in and what they drop. The last one you beat gets a large card with its picture, HP, EXP, and both drops with the chance at
   your current LCK. Tap **Track** and the app counts your kills until one drops, shown over the game. The map lights the
   rooms where that enemy lives.
 
-> **Picture 4 goes here:** the Drops page: an enemy's card, Track, and the count over the game.
+  ![A tap on Track, and the app counts the kills until the Cotton Clothes drop](gifs/04-drop-hunting-tracker.gif)
 
 - **DSS cards explained:** tap an action and an attribute to read what the pair does, and which enemies drop a card you're
   missing, with the chance.
@@ -45,15 +47,15 @@ The goal of these projects is to take the most common complaints of a game and s
   reflect (**Water and shine**). Each has its own switch, all off at first.
   Experimental: they have been checked on a computer more than on a handheld.
 
-> **Picture 5 goes here:** one room with the graphics effects off and on.
+  ![The graphics effects in a torchlit corridor and in the waterway](gifs/05-optional-lighting-effects.gif)
 
 - **Screen look:** an LCD grid, or an old television with curved or flat glass, on both screens and the menus.
 
-> **Picture 6 goes here:** LCD grid, CRT curved and CRT flat.
+  ![The screen looks, LCD and CRT, on both screens](gifs/06-lcd-or-crt-on-both-screens.gif)
 
 - **Four map borders:** Chain, Scrolls, Bats and Pewter, all drawn for this app.
 
-> **Picture 7 goes here:** the four map borders.
+  ![The four map borders, one after another](gifs/07-map-borders.gif)
 
 - **Save states:** four slots, each with a picture, plus a quick save and **Continue**.
 - **Rewind:** hold L3 and X to go back.
