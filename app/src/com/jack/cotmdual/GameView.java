@@ -304,10 +304,12 @@ final class GameView extends View {
             gfx.text(c, s, x + 3 * px, y + 2 * px, px, o[4] >= 0 ? 0xFFFFD64A : 0xFFFFFFFF);
         }
         if (!bossBars) return;
+        float wide = 120;                                             // as wide as the longest name and its number need (0.19: Dragon Zombies ran into 1400/1400), all bars alike
+        for (int i = 0, n = overBosses; i < n; i++) if (o[6 + i * 3] > 0) wide = Math.max(wide, gfx.width(Gba.bossName(o[5 + i * 3])) + 8 + gfx.width(o[7 + i * 3] + "/" + o[7 + i * 3]));
         for (int i = 0, n = overBosses; i < n; i++) {
             int hp = o[6 + i * 3], full = Math.max(1, o[7 + i * 3]);
             if (hp <= 0) continue;
-            float w = 120 * px, x = (dst.left + dst.right) / 2f - w / 2f, y = dst.bottom - (10 + i * 17) * px;
+            float w = wide * px, x = (dst.left + dst.right) / 2f - w / 2f, y = dst.bottom - (10 + i * 17) * px;
             String name = Gba.bossName(o[5 + i * 3]), num = hp + "/" + full;
             fill.setColor(0x90000000);
             c.drawRect(x - 2 * px, y - 10 * px, x + w + 2 * px, y + 6 * px, fill);

@@ -52,9 +52,10 @@ def link():
     for name, size, dpr in (('thor', (620, 540), 2), ('duo', (675, 776), 1), ('small', (300, 260), 1)):
         with linkpage.page(FULL, SEEN, PICS, size, dpr, kit=KIT) as pg:
             ck(pg.evaluate(VIS) is None, name + ': nothing over it when off'); pg.wait_for_timeout(200); p = png(pg)
+            # small, without a pattern: only the softening shows, 1.49 with the frame of 0.18 and 1.65 with the finer chain of 0.19; a pattern gives 3 and up
             for k in ('lcd', 'crtflat', 'crt'):                                         # duo is at 2 to 1, where a look has a third of its strength and the grid is faint (it had no line left there before 'even' was held, only 8% more light)
                 pg.evaluate("onScreen('%s')" % k); pg.wait_for_timeout(250); v = pg.evaluate(VIS); q = png(pg); ck(v and v[0] < .01 and v[3] == 'none', f'{name} {k}: over the canvas, takes no touches', v)
-                s = shown(q, p); ck(.78 < s < 1.15, f'{name} {k}: as bright', round(s, 3)); print(name, k, 'light %.2f' % s); m = np.abs(q.astype(int) - p).mean(); print('  differs by %.2f' % m); ck(m > (2 if (name, k) == ('duo', 'lcd') else 4) if name != 'small' or k == 'crt' else m < 1.5, f'{name} {k}: seen, but for a pattern where there is no room for one', round(m, 2)); ck((pg.evaluate('CotmScreen.from(.9,.9)') != [.9, .9]) == (k == 'crt'), f'{name} {k}: curved or not')
+                s = shown(q, p); ck(.78 < s < 1.15, f'{name} {k}: as bright', round(s, 3)); print(name, k, 'light %.2f' % s); m = np.abs(q.astype(int) - p).mean(); print('  differs by %.2f' % m); ck(m > (2 if (name, k) == ('duo', 'lcd') else 4) if name != 'small' or k == 'crt' else m < 2.2, f'{name} {k}: seen, but for a pattern where there is no room for one', round(m, 2)); ck((pg.evaluate('CotmScreen.from(.9,.9)') != [.9, .9]) == (k == 'crt'), f'{name} {k}: curved or not')
             # taps: the pull tab, from where it is seen, and just beside it
             W, H_ = pg.evaluate('__cm.size()'); c = pg.evaluate("(function(){var r=document.getElementById('c').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
             pg.evaluate("window.__p=null;document.getElementById('c').addEventListener('pointerdown',function(e){window.__p=[e.clientX,e.clientY];},true)")

@@ -62,6 +62,7 @@ static bool cotm_env(unsigned cmd, void *d) {
   default: return false;
   }
 }
+static int was_wide;                                                        /* the last frame's width while it was a room's, else 0 */
 static void cotm_video(const void *d, unsigned w, unsigned h, size_t pitch) {
   if (!d) return;
   if (w > 240) w = 240; if (h > 160) h = 160;
@@ -70,8 +71,16 @@ static void cotm_video(const void *d, unsigned w, unsigned h, size_t pitch) {
     fb_w = ww; fb_h = 160;
     if (colorCorrectionEnabled && ccLUT) for (int i = 0; i < ww * 160; i++) fb[i] = ccLUT[wf[i]];
     else memcpy(fb, wf, (size_t)ww * 160 * 2);
-    fb_new = 1; return;
+    fb_new = 1; was_wide = ww; return;
   }
+  /* 0.22: between two rooms the game shows black for a few frames, and for 1 to 3 of them there is no room to draw. Black is black at any width: it keeps
+   * the room's, or the stone border flashes up at the sides at every door. */
+  if (was_wide && w == 240 && h == 160) {
+    int black = 1;
+    for (unsigned y = 0; y < h && black; y++) { const uint16_t *p = (const uint16_t *)((const uint8_t *)d + y * pitch); for (unsigned x = 0; x < w; x++) if (p[x]) { black = 0; break; } }
+    if (black) { fb_w = was_wide; fb_h = 160; memset(fb, 0, (size_t)was_wide * 160 * 2); fb_new = 1; return; }
+  }
+  was_wide = 0;
   fb_w = w; fb_h = h;
   for (unsigned y = 0; y < h; y++) memcpy(fb + y * w, (const uint8_t *)d + y * pitch, w * 2);
   fb_new = 1;
@@ -93,7 +102,7 @@ static void wide_cull(int on) {
   uint8_t *p = (uint8_t *)((struct GBA *)core->board)->memory.iwram + 0x69C;
   if (!memcmp(p, on ? CULL_OLD : CULL_NEW, sizeof CULL_OLD)) memcpy(p, on ? CULL_NEW : CULL_OLD, sizeof CULL_OLD);
 }
-void gba_set_wide(int w) { wide_set(w); gbx_line_hook = w ? cotm_line : NULL; }
+void gba_set_wide(int w) { wide_set(w); was_wide = 0; gbx_line_hook = w ? cotm_line : NULL; }
 void gba_set_look(int on) { look_set(on); }
 static uint32_t rgba[65536]; static const uint16_t *rgba_of; static int rgba_ok;
 int gba_look(uint8_t *dst, size_t cap) {

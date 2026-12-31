@@ -32,7 +32,7 @@ How: `look_frame` in `cotmwide.c` hands over each frame of a room as three pictu
 Aria's 3D view was left out: it is benched there.
 
 ## Link screen (`app/assets/link`)
-The castle map is the whole screen, dressed as the DS Castlevanias' map screens are (`mapart.js`): plum rooms, white walls, red saves, orange warps, a silver frame, and a dark cloth with the castle before the moon in it. The frame, cloth and pull tab are drawn by the app; the frame comes in five styles (0.5, SETTINGS > LINK PANEL > MAP BORDER: Silver, Gold, Stone, Moon, Roses), each a height map lit from the top left (`DRESS` in `mapart.js`); the castle is the game's own story picture, read from the ROM.
+The castle map is the whole screen, dressed as the DS Castlevanias' map screens are (`mapart.js`): plum rooms, white walls, red saves, orange warps, a thin frame, and a dark cloth with the castle before the moon in it. The frame, cloth and pull tab are drawn by the app; the frame comes in four styles (0.19, SETTINGS > LINK PANEL > MAP BORDER: Chain, Scrolls, Bats, Pewter), thin openwork like the DS games' in motifs of its own, drawn as tapering wire lit from the top left (`DRESS` in `mapart.js`), its dark bed under the map. When NEXT's room is off the edge or under a corner, an arrow points to it; the castle is the game's own story picture, read from the ROM.
 
 Everything else is in the **LINK panel**. The leather tab on the right edge (or the LINK PANEL button, F6 until you bind a pad button; where the Link has its own screen LINK MAP, R3 / F4, does it too) slides it in over the map in 260 ms, and out again. There is no FF button on this screen at all (0.3): it's on the L3 button and a combo.
 
@@ -89,7 +89,7 @@ The ROM, states and pictures live in `~/cotm-work`, outside this repo. `tests/al
 | `look_events.py` | hits, kills and wounds in 14 rooms, a card, a level, spells and MP, each at its place; hits on Camilla and the last Dracula, who are drawn as a layer |
 | `screen_look.py top, link, menu, even` | the LCD and CRT looks on both screens: as bright as without, taps on curved glass, no WebGL. `even` (`look_even.py`, the same file in every Dual with this shader): a made-up card at every size the app draws at, each patch as bright as without the look and each dark line like the next. 0.14's shader fails it |
 | `wide_names.py` | an enemy's name stays in the corner while the room scrolls and at its ends |
-| `linktest.py tabs, frames, drawer, night, end, panel, tour` | the map, its five borders at five sizes, the LINK panel sliding, the castle picture against the emulator's memory, the end card and signing field with real touches, the slide-in panel, the tour |
+| `linktest.py tabs, frames, following, drawer, night, end, panel, tour` | the map, its four borders at five sizes, the mark on NEXT's room for every target, the LINK panel sliding, the castle picture against the emulator's memory, the end card and signing field with real touches, the slide-in panel, the tour |
 | `menutest.py`, `menupage.py`, `keymap/` | menu layout and use, controller buttons, the LINK MAP and LINK PANEL keys |
 | `foes.py log`, `foes.py check` | the enemies' ROM pictures against 1,004 poses of 92 enemies logged from the emulator, pixel for pixel (the sleeping Gargoyle, grey stone in the game, by shape); every enemy with a drop has one |
 | `watch_rooms.py`, `watchsave.py` | kills, boss pictures and drops, and their save file |

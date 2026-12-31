@@ -20,7 +20,7 @@ def one(aq):
 if __name__ == '__main__':
     args = sys.argv[1:]; log = 'log' in args; args = [x for x in args if x != 'log']
     todo = [tuple(map(int, x.split('/'))) for x in args] or [(a, n) for a, k in enumerate(rooms.AREAS) for n in range(k)]
-    n = bad = narrow = away = nopic = 0
+    n = bad = narrow = away = nopic = flash = 0
     with ThreadPoolExecutor(16) as ex:
         for aq, A, B in ex.map(one, todo):
             if log:
@@ -28,6 +28,9 @@ if __name__ == '__main__':
                 for i, x in enumerate(A):
                     if x != was: print('%d/%d frame %d: in %d/%d play %d scene %d dispcnt %04X picture %d room %d' % (aq + (i,) + x))
                     was = x
+            # 0.22: from one room's wide picture to the next no frame may drop to 240 (the stone border flashed up at the sides at every door)
+            w = [x[5] for x in A]; drop = [i for i, v in enumerate(w[:-1]) if v == 240 and max(w[:i], default=0) > 240 and max(w[i:]) > 240]
+            if drop: flash += 1; print('FAIL %d/%d: %d frames at 240 between two rooms, from frame %d' % (aq + (len(drop), drop[0])))
             there = lambda x: x[:2] == aq and x[5] > 240
             a, b = [x[6] for x in A[-40:] if there(x)], [x[6] for x in B if there(x)]
             if A[-41][:2] != aq: away += 1; continue
@@ -36,5 +39,5 @@ if __name__ == '__main__':
             if max(a + b) > 256: continue                    # wider than one screen: its edge is never asked about
             n += 1; narrow += b[-1] == 240
             if set(a) != set(b): bad += 1; print('FAIL %d/%d played on %s, loaded in a new run %s' % (aq + (sorted(set(a)), sorted(set(b)))))
-    print('wide_enter: of', len(todo), 'rooms', n, 'one-screen rooms compared,', narrow, 'are 240 wide,', away, 'left at once,', nopic, 'without a wide picture:', 'FAILED %d' % bad if bad or not n else 'PASS')
-    sys.exit(bad > 0 or not n)
+    print('wide_enter: of', len(todo), 'rooms', n, 'one-screen rooms compared,', narrow, 'are 240 wide,', away, 'left at once,', nopic, 'without a wide picture,', flash, 'with a flash of the border:', 'FAILED %d' % (bad + flash) if bad or flash or not n else 'PASS')
+    sys.exit(bad + flash > 0 or not n)

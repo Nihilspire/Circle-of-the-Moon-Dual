@@ -108,3 +108,18 @@ Sprite struct (0x2C, IWRAM): `+00` attribute 2, `+20/22` screen x/y, `+24` piece
 
 ## Not found
 What the element values mean, EXP to the next level, sub-weapon names, and a flag for the credits.
+
+## From the scripted playthrough (Dec 30)
+
+- Moving platforms: entity 505 goes sideways, entity 506 up and down. The pointer at object `+3C` leads to a struct: x `+0A`, y `+0E`, high half of the speed `+12` / `+16`. Nathan stands 7 to 8 px above its y. (run: followed frame by frame while he stood on them)
+- Entity 502: small grey hanging platforms, 32 x 16, solid like 501. (run: the shaft of room (9,4) is climbed on them)
+- Level word `02025664` drives the stats; the 15 stat words are `02025644` to `02025660`. HP is not refilled when the level is raised. (run: written in a test state)
+
+### From the playthrough on the Retroid Pocket Duo (Dec 30 and 31)
+All from the Duo's own save states, read on the PC while the scripts looked for a way ("run": seen to change in play).
+- **Entity types:** 104 the last Dracula (3,000 HP; only the eye in the chest can be hurt), 103 the first form, 217, 279, 317 and 484 enemies, 310 a pickup or its pedestal, 479 a candle, 490 a heavy crate, 491 stone broken by Tackle, 492 a door, 493 a lever, 494 a stair block, 495 something at doors (not sure), 500 a boss gate (run).
+- **Waterway stairs:** all stair blocks in a room move together, either lever toggles them, and the state is shared between the Waterway's rooms (run). Live block records in EWRAM are `0x64` apart, x then y 4 bytes on: (10,5) x at `02000932`, (10,9) x at `020008EA`, (10,10) x at `02000A5E` and y at `02000A62` (compared before and after a lever).
+- **Crate rooms, solved layout kept in flags:** 43 (8,0), 44 (8,2), 45 (8,5), 46 (8,9) (set as each was solved).
+- **Frame counters:** `020253F8` and `03002ECC`, up by one a frame (run).
+- **After Dracula's first form:** his speech, then a pillar of light at the left of (13,1) leads to (0,2). Flag `BC` is set by the last blow; the ending starts by itself.
+- **Super jump (Roc Wing, flag `AF`):** Up + R standing, 356 px in the last room against 107 for a double jump; R alone does nothing (tried input by input).

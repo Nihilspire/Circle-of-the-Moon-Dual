@@ -86,7 +86,7 @@ if __name__ == '__main__':
     with linkpage.page(f'{D}/before.bin', None, None, (675, 776), 1) as pg:
         def nxt(b):
             pg.evaluate("(u)=>{for(var i=0;i<u.length;i++)__ew[0x25374+i]=u[i];}", list(b)); pg.wait_for_timeout(700)
-            return pg.evaluate("""()=>{var s=__cm.next(),w=__cm.world();if(!s)return null;var c=s.x===null?-1:w.room[s.y*64+s.x];return {f:s.f,name:s.name,a:s.a,room:c<0?null:[w.rooms[c].a,w.rooms[c].q]};}""")
+            return pg.evaluate("""()=>{var s=__cm.step(),w=__cm.world();if(!s)return null;var c=s.x===null?-1:w.room[s.y*64+s.x];return {f:s.f,name:s.name,a:s.a,room:c<0?null:[w.rooms[c].a,w.rooms[c].q]};}""")
         for i, (n, f, a, q, b, d) in enumerate(pages):
             fl = bytearray(24)
             for x in ALL[:i]: fl[x >> 3] |= 1 << (x & 7)

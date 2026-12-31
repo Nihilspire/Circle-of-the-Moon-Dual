@@ -67,30 +67,33 @@ static int near512(int reg, int want) { int d = (reg - want) & 511; if (d > 255)
 static int clampi(int v, int a, int b) { return v < a ? a : v > b ? b : v; }
 static int rnd16(uint32_t v) { return (int)(int32_t)(v + 0x8000) >> 16; }
 
-/* Does this 8 x 8 cell of the layer hold anything? */
+/* What does this 8 x 8 cell of the layer hold? 0 nothing, 1 one colour all over, 2 something drawn */
 static int cell_full(const WideSrc *g, const Lay *L, int n, int tx, int ty) {
   unsigned en = r16(L->tab + (uint32_t)r16(L->map + ((ty >> 2) * L->bw + (tx >> 2)) * 2) * 32 + (ty & 3) * 8 + (tx & 3) * 2);
   const uint8_t *t = g->vram + (r16(g->io + 8 + n * 2) >> 2 & 3) * 0x4000 + (en & 1023) * 32;
-  for (int i = 0; i < 32; i++) if (t[i]) return 1;
-  return 0;
+  if (t[0] >> 4 != (t[0] & 15)) return 2;
+  for (int i = 1; i < 32; i++) if (t[i] != t[0]) return 2;
+  return t[0] != 0;
 }
 /* In a one-screen room the game never shows the last 16 px (its camera stays at 0), and in a few rooms the wall was not
  * drawn there. True when a layer stops at column 29 in 8 rows or more (the opening shaft: 20), or nothing is drawn in
- * those two columns at all: the room then counts as 240 wide. With no layer to ask nothing says the edge is blank: 256. Looked at again when the room changes, and until
+ * those two columns at all, or (0.21; the shaft 0/1, 220 rows of 224) the room's own layer is one plain colour there beside a
+ * drawn column 29 in more than half its rows: the room then counts as 240 wide. With no layer to ask nothing says the edge is blank: 256. Looked at again when the room changes, and until
  * it has been in play for 8 frames (setup only comes here in play), so nothing seen while a room loads is kept. */
 static int blank_edge(const WideSrc *g) {
   static uint32_t key[4]; static int ans, settled;
   uint32_t k[4]; for (int n = 0; n < 4; n++) k[n] = (lay[n].world ? (uint32_t)(lay[n].tab - g->rom) * 31 + lay[n].bh * 7 + r16(lay[n].map) : 0) + (uint32_t)(r16(g->ewram + 0x253FC) << 8);
   if (memcmp(k, key, sizeof k)) settled = 0; else if (settled >= 8) return ans; else settled++;
   memcpy(key, k, sizeof k); int any = 0, asked = 0; ans = 0;
-  for (int n = 0; n < 4; n++) { const Lay *L = &lay[n]; int stops = 0;
+  for (int n = 0; n < 4; n++) { const Lay *L = &lay[n]; int stops = 0, plain = 0;
     if (!L->world || L->bw < 8 || !(r16(g->io) >> (8 + n) & 1)) continue;
     asked = 1;
     for (int ty = 0; ty < L->bh * 4; ty++) {
-      if (cell_full(g, L, n, 30, ty) || cell_full(g, L, n, 31, ty)) any = 1;
-      else if (L->bw == 8 && cell_full(g, L, n, 29, ty)) stops++;
+      int c30 = cell_full(g, L, n, 30, ty), c31 = cell_full(g, L, n, 31, ty), c29 = L->bw == 8 ? cell_full(g, L, n, 29, ty) : 0;
+      if (c30 || c31) any = 1; else if (c29) stops++;
+      if (c30 < 2 && c31 < 2 && c29 == 2) plain++;
     }
-    if (stops >= 8) ans = 1;
+    if (stops >= 8 || (n == main_n && plain * 2 > L->bh * 4)) ans = 1;
   }
   if (asked && !any) ans = 1;
   return ans;

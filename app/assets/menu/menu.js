@@ -116,7 +116,7 @@
   function ls(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   // The Link page's own settings (LINK PANEL, 0.17): the two pages share the file:// origin's store; the app passes each change on (link.js onMenu)
   function linkOpts() {
-    var o = ls('cm.opts', {}), r = { reveal: false, marks: true, guide: true, zoom: 1, tabSize: 0, frame: 'silver' };
+    var o = ls('cm.opts', {}), r = { reveal: false, marks: true, guide: true, zoom: 1, tabSize: 0, frame: 'chain' };
     for (var k in o) if (o[k] != null) r[k] = o[k];
     return r;
   }
@@ -278,8 +278,8 @@
         opt(label, value, off ? function () { toast('Turn the Link panel on first'); } : fn, { dim: off }); };
       flag('Link panel', 'linkOn', true);
       own('Tab size', ['Normal', 'Large', 'Larger'][lo.tabSize] || 'Normal', function (d) { setLink('tabSize', ((lo.tabSize || 0) + (d || 1) + 3) % 3); });
-      var FR = ['silver', 'gold', 'stone', 'moon', 'thorns'], fr = Math.max(0, FR.indexOf(lo.frame));                 // link/mapart.js, A.FRAMES
-      own('Map border', ['Silver', 'Gold', 'Stone', 'Moon', 'Roses'][fr], function (d) { setLink('frame', FR[(fr + (d || 1) + 5) % 5]); });
+      var FR = ['chain', 'scroll', 'bat', 'pewter'], fr = Math.max(0, FR.indexOf(lo.frame));                 // link/mapart.js, A.FRAMES
+      own('Map border', ['Chain', 'Scrolls', 'Bats', 'Pewter'][fr], function (d) { setLink('frame', FR[(fr + (d || 1) + 4) % 4]); });
       own('Guide', onoff(lo.guide), function () { setLink('guide', !lo.guide); });
       own('Map marks', onoff(lo.marks), function () { setLink('marks', !lo.marks); });
       own('All rooms', onoff(lo.reveal), function () { setLink('reveal', !lo.reveal); });

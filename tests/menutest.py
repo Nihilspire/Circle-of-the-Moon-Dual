@@ -90,9 +90,9 @@ def ways():
         for lab, key in (('Layered depth', 'depth'), ('Hits and spells', 'hits'), ('Water and shine', 'water'), ('GBA LCD colors', 'colorfix')): go(pg, lab); go(pg, lab); got += [x[2] for x in calls(pg) if x[:2] == ['set', key]]
         ck([str(x).lower() for x in got] == ['true', 'false'] * 4, f'the other rows of Graphics: {got}')
         for _ in range(3): pg.evaluate("pad('back')")
-        go(pg, 'Settings', 'Link panel'); got = []                                                    # the map's border: five, round and round
-        for _ in range(5): go(pg, 'Map border'); got.append(pg.evaluate("JSON.parse(localStorage.getItem('cm.opts')).frame"))
-        ck(got == ['gold', 'stone', 'moon', 'thorns', 'silver'], f'Map border: {got}'); pg.evaluate("pad('back')"); pg.evaluate("pad('back')")
+        go(pg, 'Settings', 'Link panel'); got = []                                                    # the map's border: four, round and round
+        for _ in range(4): go(pg, 'Map border'); got.append(pg.evaluate("JSON.parse(localStorage.getItem('cm.opts')).frame"))
+        ck(got == ['scroll', 'bat', 'pewter', 'chain'], f'Map border: {got}'); pg.evaluate("pad('back')"); pg.evaluate("pad('back')")
         go(pg, 'Signed cards'); pg.evaluate("pad('up')"); pg.evaluate("pad('ok')"); ck(pg.evaluate('_cards()')['armed'] and pg.evaluate('_cards()')['n'] == 2, 'Delete asks')
         pg.wait_for_timeout(700); pg.evaluate("pad('ok')"); left = pg.evaluate("JSON.parse(localStorage.getItem('cm.hall')).map(function(c){return c.t})"); ck(left == [1], f'the newest card goes, the other stays: {left}'); pg.evaluate("pad('back')")
         ck(not pg.errors, f'ways: {pg.errors[:3]}'); pg.context.close()
