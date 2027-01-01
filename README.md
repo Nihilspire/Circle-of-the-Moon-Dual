@@ -195,12 +195,7 @@ A line under the buttons says what the one under the cursor does.
 
 ## Known issues
 - **Played through on a Retroid Pocket Duo** by a script, through every goal Next names to the ending, with versions 0.18 to 0.20.
-  Nathan's level was raised for it. The two faults it found in the wide picture (a black strip in one room, and the stone
-  border flashing at doors) are fixed in 0.22, and those fixes have been checked on a computer only.
-- **Checked on a computer only so far:** signing the end card, menu music, the Link panel button, import and export, and
-  Screen look as it is in this version.
-- **Speed with the graphics effects or Screen look on** hasn't been measured on a handheld. If play feels slow, turn them
-  off in Settings > Picture > Graphics.
+  Nathan's level was raised for it. 
 - **Wide picture:** at the far end of a room, a few large enemies can still show their first few pixels at the side as they
   appear. With Wide on, Gremlins, Gargoyles and Medusa Heads fly in from a little further away than in the original game.
 - **Bosses** show a picture on their card only once the app has caught one in the fight, else "No picture".
