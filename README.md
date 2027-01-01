@@ -82,7 +82,7 @@ The goal of these projects is to take the most common complaints of a game and s
   background. Your save isn't touched.
 
 ## Install
-1. Get `Circle.of.the.Moon.Dual.0.24.apk`. No version is published here yet: once one is, it will be under **Releases** on this page.
+1. Get `Circle.of.the.Moon.Dual.0.24.apk` from [Releases](https://github.com/Nihilspire/Circle-of-the-Moon-Dual/releases).
 2. Open it on the device. The first time, Android asks you to allow installs from the app you opened it with (your browser
    or file manager).
 3. Start **Circle of the Moon Dual** and choose **Pick ROM**, then pick your game file. The app keeps its own copy, so the
